@@ -1,4 +1,7 @@
-## Hi there 👋
+Creative Director & Product Designer. Building software at **or/bit** and media at **gloopmeme**.
+
+* 💼 [LinkedIn](https://ae.linkedin.com/in/zaneabdin)
+* 𝕏 [X / Twitter](https://x.com/zaneabdin)
 
 <!--
 **zaneabdin/zaneabdin** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
