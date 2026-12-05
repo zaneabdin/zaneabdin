@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/hero-gta-lofi.gif" alt="Ah shit, here we go again — Los Santos Rainy Coding Setup" width="100%" />
+<img src="./assets/hero-gta-clean.gif" alt="Ah shit, here we go again — Los Santos Rainy Coding Setup" width="100%" />
 
 ### *"Ah shit, here we go again."*
 
