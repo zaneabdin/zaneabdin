@@ -8,20 +8,20 @@
 
 <br />
 
-<img src="./assets/about.svg" alt="Player Info — Zane Abdin" width="100%" />
+<img src="./assets/gta-about.svg" alt="Player Info — Zane Abdin" width="100%" />
 
 <br />
 
-<img src="./assets/stats.svg" alt="GTA San Andreas HUD Stats" width="100%" />
+<img src="./assets/gta-stats.svg" alt="GTA San Andreas HUD Stats" width="100%" />
 
 <br />
 
 <a href="https://github.com/zaneabdin/b2b-ai-outreach-engine">
-  <img src="./assets/projects.svg" alt="Active Missions — Projects" width="100%" />
+  <img src="./assets/gta-projects.svg" alt="Active Missions — Projects" width="100%" />
 </a>
 
 <br />
 
-<img src="./assets/activity.svg" alt="Los Santos Radar — Activity" width="100%" />
+<img src="./assets/gta-activity.svg" alt="Los Santos Radar — Activity" width="100%" />
 
 </div>

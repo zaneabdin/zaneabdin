@@ -221,10 +221,10 @@ def main() -> None:
     stats = compute_stats(stats_json)
 
     outputs = {
-        "about.svg": build_about_svg(stats, avatar_jpg),
-        "stats.svg": build_stats_svg(stats),
-        "projects.svg": build_projects_svg(stats["stars"]),
-        "activity.svg": build_activity_svg(stats),
+        "gta-about.svg": build_about_svg(stats, avatar_jpg),
+        "gta-stats.svg": build_stats_svg(stats),
+        "gta-projects.svg": build_projects_svg(stats["stars"]),
+        "gta-activity.svg": build_activity_svg(stats),
     }
     for name, content in outputs.items():
         with open(os.path.join(ASSETS_DIR, name), "w", encoding="utf-8") as f:
