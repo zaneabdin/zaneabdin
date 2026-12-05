@@ -1,19 +1,17 @@
-Creative Director & Product Designer. Building software at **or/bit** and media at **gloopmeme**.
+<div align="center">
 
-* 💼 [LinkedIn](https://ae.linkedin.com/in/zaneabdin)
-* 𝕏 [X / Twitter](https://x.com/zaneabdin)
+<a href="https://github.com/zaneabdin">
+  <img src="./assets/neofetch.svg" alt="zaneabdin@github:~$ neofetch" width="100%" />
+</a>
 
-<!--
-**zaneabdin/zaneabdin** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+<br />
 
-Here are some ideas to get you started:
+<a href="https://github.com/zaneabdin/b2b-ai-outreach-engine">
+  <img src="./assets/projects.svg" alt="zaneabdin@github:~$ ls -la ./projects" width="100%" />
+</a>
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+<br />
+
+[𝕏 @zaneabdin](https://x.com/zaneabdin) · [💼 LinkedIn](https://ae.linkedin.com/in/zaneabdin) · [⚡ sheetmail (b2b-ai-outreach-engine)](https://github.com/zaneabdin/b2b-ai-outreach-engine)
+
+</div>
