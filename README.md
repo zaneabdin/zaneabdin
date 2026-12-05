@@ -7,21 +7,15 @@
 [GitHub](https://github.com/zaneabdin) · [𝕏](https://x.com/zaneabdin) · [LinkedIn](https://ae.linkedin.com/in/zaneabdin)
 
 <br />
-
-<img src="./assets/sa-about.svg" alt="GTA San Andreas Pause Menu — Zane Abdin" width="100%" />
-
 <br />
 
-<img src="./assets/sa-stats.svg" alt="GTA San Andreas HUD" width="100%" />
+<img src="./assets/gta-player.svg" alt="PLAYER INFO // JEDDAH — Zane Abdin" width="100%" />
 
+<br />
 <br />
 
 <a href="https://github.com/zaneabdin/b2b-ai-outreach-engine">
-  <img src="./assets/sa-projects.svg" alt="GTA San Andreas Missions" width="100%" />
+  <img src="./assets/gta-missions.svg" alt="ACTIVE MISSIONS — sheetmail, or/bit., gloopmeme" width="100%" />
 </a>
-
-<br />
-
-<img src="./assets/sa-activity.svg" alt="GTA San Andreas Radar — Grove Street" width="100%" />
 
 </div>
