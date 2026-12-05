@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate GTA San Andreas HUD & Pause-Menu SVG cards for zaneabdin's GitHub profile."""
+"""Generate authentic 2004 GTA San Andreas Pause Menu & HUD SVG cards."""
 
 import base64
 from datetime import datetime, timezone
@@ -56,159 +56,185 @@ def compute_stats(stats_json: dict) -> dict:
 
 
 def build_about_svg(stats: dict, avatar_jpg_path: str) -> str:
-    w, h = 900, 168
+    w, h = 900, 185
     with open(avatar_jpg_path, "rb") as f:
         b64 = base64.b64encode(f.read()).decode("ascii")
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Player Info - Zane Abdin">
+    # Authentic GTA SA Pause Menu: pure black, sharp 0px corners, #7293a6/#b4cbe0 menu rows, #c8a86b gold title
+    rows = [
+        ("PLAYER", "ZANE ABDIN"),
+        ("CREW", "OR/BIT.  ·  GLOOPMEME"),
+        ("ROLE", "CREATIVE DIRECTOR & PRODUCT DESIGNER"),
+        ("MISSION", "B2B-AI-OUTREACH-ENGINE (SHEETMAIL)"),
+        ("REPUTATION", f'{stats["followers"]} FOLLOWERS  ·  {stats["repos"]} REPOS  ·  {stats["stars"]} STARS'),
+    ]
+    row_svg = []
+    ry = 68
+    for idx, (k, v) in enumerate(rows):
+        val_col = "#ffffff" if idx == 0 else "#b4cbe0"
+        row_svg.append(
+            f'<text x="28" y="{ry}" class="lbl">{k}</text>'
+            f'<text x="165" y="{ry}" class="val" fill="{val_col}">{v}</text>'
+        )
+        ry += 23
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GTA San Andreas Pause Menu - Zane Abdin">
   <style>
-    .hdr {{ font-family: "Arial Black", Impact, system-ui, sans-serif; font-size: 13px; fill: #f0b429; letter-spacing: 1.5px; }}
-    .name {{ font-family: Impact, "Arial Black", system-ui, sans-serif; font-size: 28px; fill: #ffffff; letter-spacing: 0.8px; }}
-    .bio {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; fill: #d1d5db; }}
-    .meta {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; fill: #4e9a51; font-weight: 700; }}
+    .title {{ font-family: Impact, "Arial Black", sans-serif; font-size: 24px; fill: #c8a86b; letter-spacing: 2px; }}
+    .sub {{ font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #7293a6; letter-spacing: 2px; }}
+    .lbl {{ font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #7293a6; letter-spacing: 1px; }}
+    .val {{ font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.8px; }}
   </style>
 
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="#0a0a0a" stroke="#262626"/>
-  <text x="32" y="36" class="hdr">PLAYER INFO // LOS SANTOS</text>
-  <text x="32" y="72" class="name">ZANE ABDIN</text>
-  <text x="32" y="99" class="bio">Creative Director &amp; Product Designer | Founder @ or/bit. | Media @ gloopmeme</text>
-  <text x="32" y="121" class="bio">Current Mission: b2b-ai-outreach-engine (sheetmail)</text>
-  <text x="32" y="146" class="meta">RESPECT +  ·  {stats["followers"]} FOLLOWERS  ·  {stats["repos"]} REPOS  ·  ★ {stats["stars"]} STARS</text>
+  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" fill="#000000" stroke="#3a454d" stroke-width="2"/>
+  <rect x="1" y="1" width="{w - 2}" height="40" fill="#0b0e11"/>
+  <line x1="1" y1="41" x2="{w - 1}" y2="41" stroke="#3a454d" stroke-width="1.5"/>
 
-  <!-- PS2 GTA SA Luffy Portrait -->
-  <rect x="748" y="20" width="128" height="128" rx="6" fill="#141414" stroke="#f0b429" stroke-width="2.5"/>
-  <image href="data:image/jpeg;base64,{b64}" x="752" y="24" width="120" height="120" preserveAspectRatio="xMidYMid slice"/>
+  <text x="28" y="30" class="title">STATS</text>
+  <text x="115" y="28" class="sub">LOS SANTOS  //  PAUSE MENU</text>
+
+  {"".join(row_svg)}
+
+  <!-- Sharp PS2 Mugshot Frame -->
+  <rect x="742" y="52" width="122" height="122" fill="#000000" stroke="#b4cbe0" stroke-width="2"/>
+  <image href="data:image/jpeg;base64,{b64}" x="745" y="55" width="116" height="116" preserveAspectRatio="xMidYMid slice"/>
 </svg>
 """
 
 
 def build_stats_svg(stats: dict) -> str:
-    w, h = 900, 98
+    w, h = 900, 108
     cash = f'${stats["contributions"]:08d}'
-    wanted_count = min(5, max(1, stats["best_streak"]))
+    wanted_count = min(6, max(1, stats["best_streak"]))
     stars_svg = []
-    for i in range(5):
-        sx = 290 + i * 28
-        fill = "#f0b429" if i < wanted_count else "#262626"
+    for i in range(6):
+        sx = 296 + i * 28
+        fill = "#e8c67a" if i < wanted_count else "#1c1c1c"
+        stroke = "#000000" if i < wanted_count else "#333333"
         stars_svg.append(
-            f'<polygon points="{sx},26 {sx+4},34 {sx+13},35 {sx+6},41 {sx+8},50 {sx},45 {sx-8},50 {sx-6},41 {sx-13},35 {sx-4},34" fill="{fill}"/>'
+            f'<polygon points="{sx},26 {sx+4},34 {sx+13},35 {sx+6},41 {sx+8},50 {sx},45 {sx-8},50 {sx-6},41 {sx-13},35 {sx-4},34" fill="{fill}" stroke="{stroke}" stroke-width="1.2"/>'
         )
 
-    def bar(x: int, y: int, label: str, val: str, pct: float, color: str) -> str:
-        bw = 170
-        fill_w = max(14, int(bw * min(1.0, pct)))
+    def gta_bar(x: int, y: int, label: str, val: str, pct: float, fg: str, bg: str) -> str:
+        bw = 165
+        fill_w = max(12, int(bw * min(1.0, pct)))
         return (
-            f'<text x="{x}" y="{y}" fill="#9ca3af" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">{label}: {val}</text>'
-            f'<rect x="{x}" y="{y + 6}" width="{bw}" height="10" fill="#1f2937" stroke="#000" stroke-width="1"/>'
-            f'<rect x="{x + 1}" y="{y + 7}" width="{fill_w}" height="8" fill="{color}"/>'
+            f'<text x="{x}" y="{y}" fill="#b4cbe0" font-family="Arial Narrow, Helvetica, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1">{label}  {val}</text>'
+            f'<rect x="{x}" y="{y + 6}" width="{bw}" height="12" fill="{bg}" stroke="#000000" stroke-width="2"/>'
+            f'<rect x="{x + 2}" y="{y + 8}" width="{fill_w - 4}" height="8" fill="{fg}"/>'
         )
 
     bars = (
-        bar(485, 34, "REPOS", str(stats["repos"]), stats["repos"] / 10.0, "#4e9a51")
-        + bar(685, 34, "STARS", str(stats["stars"]), max(0.08, stats["stars"] / 50.0), "#e5e7eb")
-        + bar(485, 68, "PULL REQS", str(stats["prs"]), max(0.08, stats["prs"] / 10.0), "#f0b429")
-        + bar(685, 68, "STREAK", f'{stats["best_streak"]}D', stats["best_streak"] / 30.0, "#38bdf8")
+        gta_bar(498, 34, "HEALTH (REPOS)", str(stats["repos"]), stats["repos"] / 10.0, "#b82626", "#421111")
+        + gta_bar(695, 34, "ARMOR (STARS)", str(stats["stars"]), max(0.1, stats["stars"] / 50.0), "#e5e7eb", "#333333")
+        + gta_bar(498, 72, "RESPECT (PRS)", str(stats["prs"]), max(0.1, stats["prs"] / 10.0), "#57a347", "#1a3315")
+        + gta_bar(695, 72, "STAMINA (STREAK)", f'{stats["best_streak"]}D', stats["best_streak"] / 30.0, "#e8c67a", "#3d331a")
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GTA San Andreas HUD Stats">
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="#0a0a0a" stroke="#262626"/>
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GTA San Andreas HUD">
+  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" fill="#000000" stroke="#3a454d" stroke-width="2"/>
 
-  <!-- GTA SA Green Cash Counter -->
-  <text x="32" y="54" font-family="Impact, 'Arial Black', system-ui, sans-serif" font-size="36" fill="#4e9a51" stroke="#000000" stroke-width="1.5" letter-spacing="1.5">{cash}</text>
-  <text x="34" y="76" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#9ca3af" letter-spacing="1">CONTRIBUTIONS EARNED</text>
+  <!-- Classic GTA SA Green Cash -->
+  <text x="28" y="56" font-family="Impact, 'Arial Black', sans-serif" font-size="40" fill="#4f9442" stroke="#000000" stroke-width="2" letter-spacing="1.5">{cash}</text>
+  <text x="30" y="82" font-family="Arial Narrow, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#7293a6" letter-spacing="1.2">TOTAL CONTRIBUTIONS</text>
 
-  <!-- Wanted Level -->
+  <!-- 6-Star Wanted Level -->
   {"".join(stars_svg)}
-  <text x="278" y="76" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#9ca3af" letter-spacing="1">WANTED LEVEL (STREAK)</text>
+  <text x="283" y="82" font-family="Arial Narrow, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#7293a6" letter-spacing="1.2">WANTED LEVEL</text>
 
-  <!-- Health / Armor / Respect Bars -->
   {bars}
 </svg>
 """
 
 
 def build_projects_svg(stars: int) -> str:
-    w, h = 900, 195
+    w, h = 900, 190
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GTA San Andreas Missions">
   <style>
-    .hdr {{ font-family: Impact, "Arial Black", system-ui, sans-serif; font-size: 16px; fill: #f0b429; letter-spacing: 1.5px; }}
-    .tag {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; fill: #4e9a51; }}
-    .title {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #ffffff; }}
-    .desc {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #9ca3af; }}
-    .meta {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; fill: #d1d5db; }}
+    .hdr {{ font-family: Impact, "Arial Black", sans-serif; font-size: 20px; fill: #c8a86b; letter-spacing: 2px; }}
+    .passed {{ font-family: Impact, "Arial Black", sans-serif; font-size: 16px; fill: #e8c67a; letter-spacing: 1px; }}
+    .respect {{ font-family: Impact, "Arial Black", sans-serif; font-size: 14px; fill: #ffffff; letter-spacing: 1px; }}
+    .title {{ font-family: "Arial Narrow", Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #ffffff; letter-spacing: 0.6px; }}
+    .desc {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #b4cbe0; }}
+    .meta {{ font-family: "Arial Narrow", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #7293a6; letter-spacing: 0.8px; }}
   </style>
 
-  <text x="6" y="24" class="hdr">ACTIVE MISSIONS // GROVE STREET</text>
-  <line x1="278" y1="18" x2="{w - 6}" y2="18" stroke="#262626" stroke-dasharray="4 4"/>
+  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" fill="#000000" stroke="#3a454d" stroke-width="2"/>
+  <rect x="1" y="1" width="{w - 2}" height="38" fill="#0b0e11"/>
+  <line x1="1" y1="39" x2="{w - 1}" y2="39" stroke="#3a454d" stroke-width="1.5"/>
+  <text x="28" y="28" class="hdr">MISSIONS</text>
 
   <!-- Mission 1 -->
-  <rect x="16" y="42" width="426" height="136" rx="10" fill="#0a0a0a" stroke="#262626"/>
-  <rect x="16" y="42" width="6" height="136" rx="3" fill="#4e9a51"/>
-  <text x="38" y="68" class="tag">MISSION PASSED!  ·  RESPECT +</text>
-  <text x="38" y="94" class="title">b2b-ai-outreach-engine (sheetmail)</text>
-  <text x="38" y="118" class="desc">Serverless $0/mo AI email &amp; follow-up engine</text>
-  <text x="38" y="135" class="desc">inside Google Sheets, Gmail, Telegram &amp; Gemini.</text>
-  <text x="38" y="162" class="meta">★ {stars}</text>
-  <rect x="308" y="151" width="11" height="11" rx="2" fill="#f1e05a"/>
-  <text x="325" y="162" class="meta">JavaScript</text>
+  <rect x="24" y="54" width="416" height="118" fill="#090c0f" stroke="#3a454d" stroke-width="1.5"/>
+  <text x="40" y="78" class="passed">MISSION PASSED!</text>
+  <text x="296" y="78" class="respect">RESPECT +</text>
+  <text x="40" y="104" class="title">b2b-ai-outreach-engine (sheetmail)</text>
+  <text x="40" y="126" class="desc">Serverless $0/mo AI email &amp; follow-up engine</text>
+  <text x="40" y="143" class="desc">inside Google Sheets, Gmail, Telegram &amp; Gemini.</text>
+  <text x="40" y="162" class="meta">JAVASCRIPT  ·  MIT  ·  STARS: {stars}</text>
 
   <!-- Mission 2 -->
-  <rect x="458" y="42" width="426" height="136" rx="10" fill="#0a0a0a" stroke="#262626"/>
-  <rect x="458" y="42" width="6" height="136" rx="3" fill="#f0b429"/>
-  <text x="480" y="68" class="tag" fill="#f0b429">SIDE MISSION  ·  AUTO-UPDATED</text>
-  <text x="480" y="94" class="title">zaneabdin</text>
-  <text x="480" y="118" class="desc">Rainy Los Santos GTA San Andreas GitHub profile</text>
-  <text x="480" y="135" class="desc">powered by Python + GitHub Actions.</text>
-  <text x="480" y="162" class="meta">★ 0</text>
-  <circle cx="776" cy="157" r="5" fill="#3572a5"/>
-  <text x="788" y="162" class="meta">Python</text>
+  <rect x="460" y="54" width="416" height="118" fill="#090c0f" stroke="#3a454d" stroke-width="1.5"/>
+  <text x="476" y="78" class="passed" fill="#7293a6">CURRENT OBJECTIVE</text>
+  <text x="748" y="78" class="respect" fill="#4f9442">ACTIVE</text>
+  <text x="476" y="104" class="title">zaneabdin</text>
+  <text x="476" y="126" class="desc">Rainy Los Santos GTA San Andreas GitHub profile</text>
+  <text x="476" y="143" class="desc">auto-updated daily via GitHub Actions.</text>
+  <text x="476" y="162" class="meta">PYTHON  ·  AUTO-SYNC</text>
 </svg>
 """
 
 
 def build_activity_svg(stats: dict) -> str:
-    w, h = 900, 205
+    w, h = 900, 195
     weeks = stats["weeks_26"]
     cells = []
-    gx0, gy0 = 32, 62
+    gx0, gy0 = 28, 56
     step = 18
     for wi, week in enumerate(weeks):
         for di, day in enumerate(week["contributionDays"]):
             cnt = day["contributionCount"]
             if cnt == 0:
-                fill = "#141414"
+                fill = "#11161b"
             elif cnt == 1:
-                fill = "#1f4d24"
+                fill = "#24471e"
             elif cnt <= 3:
-                fill = "#2f7535"
+                fill = "#36682c"
             elif cnt <= 6:
-                fill = "#4e9a51"
+                fill = "#4f9442"
             else:
-                fill = "#65c768"
+                fill = "#6bc45b"
             cells.append(
-                f'<rect x="{gx0 + wi * step}" y="{gy0 + di * step}" width="14" height="14" rx="2" fill="{fill}" stroke="#262626" stroke-width="0.6"/>'
+                f'<rect x="{gx0 + wi * step}" y="{gy0 + di * step}" width="14" height="14" fill="{fill}" stroke="#000000" stroke-width="1"/>'
             )
 
-    rx = 560
+    rx = 550
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Los Santos Radar Activity">
   <style>
-    .hdr {{ font-family: Impact, "Arial Black", system-ui, sans-serif; font-size: 15px; fill: #4e9a51; letter-spacing: 1.5px; }}
-    .lbl {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #9ca3af; letter-spacing: 0.8px; }}
-    .val {{ font-family: Impact, "Arial Black", system-ui, sans-serif; font-size: 18px; fill: #ffffff; letter-spacing: 0.6px; }}
+    .hdr {{ font-family: Impact, "Arial Black", sans-serif; font-size: 20px; fill: #c8a86b; letter-spacing: 2px; }}
+    .lbl {{ font-family: "Arial Narrow", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #7293a6; letter-spacing: 1.2px; }}
+    .val {{ font-family: Impact, "Arial Black", sans-serif; font-size: 20px; fill: #ffffff; letter-spacing: 1px; }}
   </style>
 
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="#0a0a0a" stroke="#262626"/>
-  <text x="32" y="38" class="hdr">LOS SANTOS RADAR // ACTIVITY</text>
+  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" fill="#000000" stroke="#3a454d" stroke-width="2"/>
+  <rect x="1" y="1" width="{w - 2}" height="38" fill="#0b0e11"/>
+  <line x1="1" y1="39" x2="{w - 1}" y2="39" stroke="#3a454d" stroke-width="1.5"/>
+  <text x="28" y="28" class="hdr">RADAR  //  GROVE STREET</text>
+
+  <!-- GTA SA North Blip -->
+  <rect x="854" y="10" width="20" height="20" fill="#000000" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="864" y="25" text-anchor="middle" fill="#ffffff" font-family="Arial Black, sans-serif" font-size="12">N</text>
+
   {"".join(cells)}
 
-  <text x="{rx}" y="70" class="lbl">CURRENT STREAK</text>
-  <text x="{rx}" y="92" class="val">{stats["current_streak"]} DAY{"S" if stats["current_streak"] != 1 else ""}</text>
+  <text x="{rx}" y="74" class="lbl">CURRENT STREAK</text>
+  <text x="{rx}" y="97" class="val">{stats["current_streak"]} DAY{"S" if stats["current_streak"] != 1 else ""}</text>
 
-  <text x="{rx}" y="122" class="lbl">BEST STREAK</text>
-  <text x="{rx}" y="144" class="val">{stats["best_streak"]} DAY{"S" if stats["best_streak"] != 1 else ""}</text>
+  <text x="{rx}" y="126" class="lbl">BEST STREAK</text>
+  <text x="{rx}" y="149" class="val">{stats["best_streak"]} DAY{"S" if stats["best_streak"] != 1 else ""}</text>
 
-  <text x="{rx}" y="172" class="lbl">THIS YEAR</text>
-  <text x="{rx}" y="192" class="val">{stats["contributions"]} CONTRIBUTIONS</text>
+  <text x="{rx}" y="176" class="lbl">THIS YEAR</text>
+  <text x="{rx + 120}" y="176" class="val" fill="#4f9442">{stats["contributions"]}</text>
 </svg>
 """
 
@@ -221,15 +247,15 @@ def main() -> None:
     stats = compute_stats(stats_json)
 
     outputs = {
-        "gta-about.svg": build_about_svg(stats, avatar_jpg),
-        "gta-stats.svg": build_stats_svg(stats),
-        "gta-projects.svg": build_projects_svg(stats["stars"]),
-        "gta-activity.svg": build_activity_svg(stats),
+        "sa-about.svg": build_about_svg(stats, avatar_jpg),
+        "sa-stats.svg": build_stats_svg(stats),
+        "sa-projects.svg": build_projects_svg(stats["stars"]),
+        "sa-activity.svg": build_activity_svg(stats),
     }
     for name, content in outputs.items():
         with open(os.path.join(ASSETS_DIR, name), "w", encoding="utf-8") as f:
             f.write(content)
-    print("Generated all 4 GTA SA HUD SVGs")
+    print("Generated authentic GTA SA Pause Menu & HUD SVGs")
 
 
 if __name__ == "__main__":
