@@ -1,40 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="210" viewBox="0 0 900 210" role="img" aria-label="zaneabdin featured projects">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="195" viewBox="0 0 900 195" role="img" aria-label="Projects">
   <style>
-    text {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: 12px;
-    }
-    .title { font-size: 12px; fill: #8b949e; }
-    .card-title { font-size: 13px; font-weight: 700; fill: #58a6ff; }
-    .card-desc { font-size: 11px; fill: #8b949e; }
-    .card-meta { font-size: 10.5px; fill: #c9d1d9; }
+    .hdr { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 14px; font-weight: 700; fill: #39d353; letter-spacing: 1px; }
+    .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #f0f6fc; }
+    .desc { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #8b949e; }
+    .meta { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; fill: #8b949e; }
   </style>
 
-  <!-- Terminal Window -->
-  <rect x="0.5" y="0.5" width="899" height="209" rx="12" fill="#0d1117" stroke="#30363d"/>
-  <path d="M1 12.5 A11.5 11.5 0 0 1 12.5 1 H887.5 A11.5 11.5 0 0 1 899 12.5 V38 H1 Z" fill="#161b22"/>
-  <line x1="1" y1="38" x2="899" y2="38" stroke="#30363d"/>
+  <text x="6" y="24" class="hdr">&gt; PROJECTS</text>
+  <line x1="114" y1="19" x2="894" y2="19" stroke="#30363d" stroke-dasharray="3 4"/>
 
-  <circle cx="22" cy="19" r="6" fill="#ff5f56"/>
-  <circle cx="42" cy="19" r="6" fill="#ffbd2e"/>
-  <circle cx="62" cy="19" r="6" fill="#27c93f"/>
-  <text x="450" y="23" text-anchor="middle" class="title">zaneabdin@github — ./projects</text>
+  <!-- Card 1 -->
+  <rect x="16" y="44" width="424" height="134" rx="12" fill="#0d1117" stroke="#30363d"/>
+  <rect x="46" y="70" width="75.39999999999999" height="75.39999999999999" rx="8" fill="#3d3312"/><rect x="63.4" y="84.5" width="5.8" height="5.8" fill="#f1e05a"/><rect x="98.2" y="84.5" width="5.8" height="5.8" fill="#f1e05a"/><rect x="69.2" y="90.3" width="5.8" height="5.8" fill="#f1e05a"/><rect x="92.4" y="90.3" width="5.8" height="5.8" fill="#f1e05a"/><rect x="63.4" y="96.1" width="5.8" height="5.8" fill="#f1e05a"/><rect x="69.2" y="96.1" width="5.8" height="5.8" fill="#f1e05a"/><rect x="75.0" y="96.1" width="5.8" height="5.8" fill="#f1e05a"/><rect x="80.8" y="96.1" width="5.8" height="5.8" fill="#f1e05a"/><rect x="86.6" y="96.1" width="5.8" height="5.8" fill="#f1e05a"/><rect x="92.4" y="96.1" width="5.8" height="5.8" fill="#f1e05a"/><rect x="98.2" y="96.1" width="5.8" height="5.8" fill="#f1e05a"/><rect x="57.6" y="101.9" width="5.8" height="5.8" fill="#f1e05a"/><rect x="63.4" y="101.9" width="5.8" height="5.8" fill="#f1e05a"/><rect x="75.0" y="101.9" width="5.8" height="5.8" fill="#f1e05a"/><rect x="80.8" y="101.9" width="5.8" height="5.8" fill="#f1e05a"/><rect x="86.6" y="101.9" width="5.8" height="5.8" fill="#f1e05a"/><rect x="98.2" y="101.9" width="5.8" height="5.8" fill="#f1e05a"/><rect x="104.0" y="101.9" width="5.8" height="5.8" fill="#f1e05a"/><rect x="51.8" y="107.7" width="5.8" height="5.8" fill="#f1e05a"/><rect x="57.6" y="107.7" width="5.8" height="5.8" fill="#f1e05a"/><rect x="63.4" y="107.7" width="5.8" height="5.8" fill="#f1e05a"/><rect x="69.2" y="107.7" width="5.8" height="5.8" fill="#f1e05a"/><rect x="75.0" y="107.7" width="5.8" height="5.8" fill="#f1e05a"/><rect x="80.8" y="107.7" width="5.8" height="5.8" fill="#f1e05a"/><rect x="86.6" y="107.7" width="5.8" height="5.8" fill="#f1e05a"/><rect x="92.4" y="107.7" width="5.8" height="5.8" fill="#f1e05a"/><rect x="98.2" y="107.7" width="5.8" height="5.8" fill="#f1e05a"/><rect x="104.0" y="107.7" width="5.8" height="5.8" fill="#f1e05a"/><rect x="109.8" y="107.7" width="5.8" height="5.8" fill="#f1e05a"/><rect x="51.8" y="113.5" width="5.8" height="5.8" fill="#f1e05a"/><rect x="63.4" y="113.5" width="5.8" height="5.8" fill="#f1e05a"/><rect x="69.2" y="113.5" width="5.8" height="5.8" fill="#f1e05a"/><rect x="75.0" y="113.5" width="5.8" height="5.8" fill="#f1e05a"/><rect x="80.8" y="113.5" width="5.8" height="5.8" fill="#f1e05a"/><rect x="86.6" y="113.5" width="5.8" height="5.8" fill="#f1e05a"/><rect x="92.4" y="113.5" width="5.8" height="5.8" fill="#f1e05a"/><rect x="98.2" y="113.5" width="5.8" height="5.8" fill="#f1e05a"/><rect x="109.8" y="113.5" width="5.8" height="5.8" fill="#f1e05a"/><rect x="51.8" y="119.3" width="5.8" height="5.8" fill="#f1e05a"/><rect x="63.4" y="119.3" width="5.8" height="5.8" fill="#f1e05a"/><rect x="98.2" y="119.3" width="5.8" height="5.8" fill="#f1e05a"/><rect x="109.8" y="119.3" width="5.8" height="5.8" fill="#f1e05a"/><rect x="69.2" y="125.1" width="5.8" height="5.8" fill="#f1e05a"/><rect x="75.0" y="125.1" width="5.8" height="5.8" fill="#f1e05a"/><rect x="86.6" y="125.1" width="5.8" height="5.8" fill="#f1e05a"/><rect x="92.4" y="125.1" width="5.8" height="5.8" fill="#f1e05a"/>
+  <text x="142" y="82" class="title">b2b-ai-outreach-engine</text>
+  <text x="142" y="104" class="desc">Serverless AI email &amp; follow-up</text>
+  <text x="142" y="121" class="desc">engine in Google Sheets + Telegram.</text>
+  <text x="142" y="156" class="meta" fill="#39d353">★ 0</text>
+  <rect x="318" y="145" width="12" height="12" rx="2" fill="#f1e05a"/>
+  <text x="336" y="156" class="meta">JavaScript</text>
 
-  <text x="34" y="68" xml:space="preserve"><tspan fill="#39d353" font-weight="700">zaneabdin@github</tspan><tspan fill="#8b949e">:</tspan><tspan fill="#58a6ff" font-weight="700">~</tspan><tspan fill="#8b949e">$ </tspan><tspan fill="#e6edf3">ls -la ./projects</tspan></text>
-
-  <!-- Card 1: sheetmail / b2b-ai-outreach-engine -->
-  <rect x="34" y="86" width="408" height="98" rx="8" fill="#161b22" stroke="#30363d"/>
-  <text x="50" y="110" class="card-title">sheetmail (b2b-ai-outreach-engine)</text>
-  <text x="50" y="132" class="card-desc">Serverless $0/mo AI email &amp; follow-up engine</text>
-  <text x="50" y="149" class="card-desc">inside Google Sheets, Gmail, Telegram &amp; Gemini.</text>
-  <circle cx="55" cy="168" r="4.5" fill="#f1e05a"/>
-  <text x="65" y="172" class="card-meta">JavaScript · MIT · ★ 0</text>
-
-  <!-- Card 2: or/bit. & gloopmeme -->
-  <rect x="458" y="86" width="408" height="98" rx="8" fill="#161b22" stroke="#30363d"/>
-  <text x="474" y="110" class="card-title">or/bit. &amp; gloopmeme</text>
-  <text x="474" y="132" class="card-desc">Creative Direction, Product Design &amp; AI tools.</text>
-  <text x="474" y="149" class="card-desc">Software @ or/bit. · Media @ gloopmeme.</text>
-  <circle cx="479" cy="168" r="4.5" fill="#58e6d9"/>
-  <text x="489" y="172" class="card-meta">x.com/zaneabdin · linkedin.com/in/zaneabdin</text>
+  <!-- Card 2 -->
+  <rect x="456" y="44" width="428" height="134" rx="12" fill="#0d1117" stroke="#30363d"/>
+  <rect x="480" y="70" width="75.39999999999999" height="75.39999999999999" rx="8" fill="#172b45"/><rect x="497.4" y="84.5" width="5.8" height="5.8" fill="#58a6ff"/><rect x="532.2" y="84.5" width="5.8" height="5.8" fill="#58a6ff"/><rect x="503.2" y="90.3" width="5.8" height="5.8" fill="#58a6ff"/><rect x="526.4" y="90.3" width="5.8" height="5.8" fill="#58a6ff"/><rect x="497.4" y="96.1" width="5.8" height="5.8" fill="#58a6ff"/><rect x="503.2" y="96.1" width="5.8" height="5.8" fill="#58a6ff"/><rect x="509.0" y="96.1" width="5.8" height="5.8" fill="#58a6ff"/><rect x="514.8" y="96.1" width="5.8" height="5.8" fill="#58a6ff"/><rect x="520.6" y="96.1" width="5.8" height="5.8" fill="#58a6ff"/><rect x="526.4" y="96.1" width="5.8" height="5.8" fill="#58a6ff"/><rect x="532.2" y="96.1" width="5.8" height="5.8" fill="#58a6ff"/><rect x="491.6" y="101.9" width="5.8" height="5.8" fill="#58a6ff"/><rect x="497.4" y="101.9" width="5.8" height="5.8" fill="#58a6ff"/><rect x="509.0" y="101.9" width="5.8" height="5.8" fill="#58a6ff"/><rect x="514.8" y="101.9" width="5.8" height="5.8" fill="#58a6ff"/><rect x="520.6" y="101.9" width="5.8" height="5.8" fill="#58a6ff"/><rect x="532.2" y="101.9" width="5.8" height="5.8" fill="#58a6ff"/><rect x="538.0" y="101.9" width="5.8" height="5.8" fill="#58a6ff"/><rect x="485.8" y="107.7" width="5.8" height="5.8" fill="#58a6ff"/><rect x="491.6" y="107.7" width="5.8" height="5.8" fill="#58a6ff"/><rect x="497.4" y="107.7" width="5.8" height="5.8" fill="#58a6ff"/><rect x="503.2" y="107.7" width="5.8" height="5.8" fill="#58a6ff"/><rect x="509.0" y="107.7" width="5.8" height="5.8" fill="#58a6ff"/><rect x="514.8" y="107.7" width="5.8" height="5.8" fill="#58a6ff"/><rect x="520.6" y="107.7" width="5.8" height="5.8" fill="#58a6ff"/><rect x="526.4" y="107.7" width="5.8" height="5.8" fill="#58a6ff"/><rect x="532.2" y="107.7" width="5.8" height="5.8" fill="#58a6ff"/><rect x="538.0" y="107.7" width="5.8" height="5.8" fill="#58a6ff"/><rect x="543.8" y="107.7" width="5.8" height="5.8" fill="#58a6ff"/><rect x="485.8" y="113.5" width="5.8" height="5.8" fill="#58a6ff"/><rect x="497.4" y="113.5" width="5.8" height="5.8" fill="#58a6ff"/><rect x="503.2" y="113.5" width="5.8" height="5.8" fill="#58a6ff"/><rect x="509.0" y="113.5" width="5.8" height="5.8" fill="#58a6ff"/><rect x="514.8" y="113.5" width="5.8" height="5.8" fill="#58a6ff"/><rect x="520.6" y="113.5" width="5.8" height="5.8" fill="#58a6ff"/><rect x="526.4" y="113.5" width="5.8" height="5.8" fill="#58a6ff"/><rect x="532.2" y="113.5" width="5.8" height="5.8" fill="#58a6ff"/><rect x="543.8" y="113.5" width="5.8" height="5.8" fill="#58a6ff"/><rect x="485.8" y="119.3" width="5.8" height="5.8" fill="#58a6ff"/><rect x="497.4" y="119.3" width="5.8" height="5.8" fill="#58a6ff"/><rect x="532.2" y="119.3" width="5.8" height="5.8" fill="#58a6ff"/><rect x="543.8" y="119.3" width="5.8" height="5.8" fill="#58a6ff"/><rect x="503.2" y="125.1" width="5.8" height="5.8" fill="#58a6ff"/><rect x="509.0" y="125.1" width="5.8" height="5.8" fill="#58a6ff"/><rect x="520.6" y="125.1" width="5.8" height="5.8" fill="#58a6ff"/><rect x="526.4" y="125.1" width="5.8" height="5.8" fill="#58a6ff"/>
+  <text x="582" y="82" class="title">zaneabdin</text>
+  <text x="582" y="104" class="desc">Self-updating Pixel Studio profile</text>
+  <text x="582" y="121" class="desc">built with Python + GitHub Actions.</text>
+  <text x="582" y="156" class="meta" fill="#39d353">★ 0</text>
+  <circle cx="776" cy="151" r="5" fill="#3572a5"/>
+  <text x="788" y="156" class="meta">Python</text>
 </svg>

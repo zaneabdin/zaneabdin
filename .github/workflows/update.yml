@@ -1,4 +1,4 @@
-name: Update Neofetch Profile
+name: Update Pixel Studio Profile
 
 on:
   schedule:
@@ -18,14 +18,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh api graphql -f query='{ user(login: "zaneabdin") { createdAt repositories(first: 100, privacy: PUBLIC) { totalCount nodes { stargazerCount } } followers { totalCount } following { totalCount } contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { contributionCount date } } } } } }' > /tmp/gh_stats.json
+          gh api graphql -f query='{ user(login: "zaneabdin") { createdAt repositories(first: 100, privacy: PUBLIC) { totalCount nodes { stargazerCount } } followers { totalCount } following { totalCount } pullRequests { totalCount } contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { contributionCount date } } } } } }' > /tmp/gh_stats.json
 
-      - name: Regenerate Neofetch SVGs
-        run: python3 scripts/generate_profile.py /tmp/gh_stats.json assets/avatar.pgm
+      - name: Regenerate Pixel Studio SVGs
+        run: python3 scripts/generate_profile.py /tmp/gh_stats.json assets/avatar_20.ppm
 
       - name: Commit updated SVGs if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/neofetch.svg assets/projects.svg
-          git diff --staged --quiet || (git commit -m "chore: update neofetch stats" && git push)
+          git add assets/*.svg
+          git diff --staged --quiet || (git commit -m "chore: update pixel studio stats" && git push)

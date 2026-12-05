@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Neofetch and Projects SVG cards for zaneabdin's GitHub profile README."""
+"""Generate Pixel Studio SVG cards for zaneabdin's GitHub profile README."""
 
 from datetime import datetime, timezone
 import html
@@ -11,13 +11,48 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS_DIR = os.path.join(ROOT, "assets")
 os.makedirs(ASSETS_DIR, exist_ok=True)
 
+# 5x7 pixel font for crisp retro headers/digits
+PIXEL_FONT = {
+    "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+    "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+    "2": ["01110", "10001", "00001", "00110", "01000", "10000", "11111"],
+    "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
+    "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+    "5": ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
+    "6": ["01110", "10000", "11110", "10001", "10001", "10001", "01110"],
+    "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+    "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+    "9": ["01110", "10001", "10001", "01111", "00001", "00001", "01110"],
+    "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+    "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+    "C": ["01110", "10001", "10000", "10000", "10000", "10001", "01110"],
+    "D": ["11100", "10010", "10001", "10001", "10001", "10010", "11100"],
+    "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+    "I": ["01110", "00100", "00100", "00100", "00100", "00100", "01110"],
+    "N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+    "Z": ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
+    " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
+}
 
-def read_pgm_ascii(pgm_path: str) -> list[list[tuple[str, str]]]:
-    """Read a binary P5 PGM file and return colored ASCII character rows."""
-    with open(pgm_path, "rb") as f:
+
+def render_pixel_text(text: str, x: float, y: float, size: float, color: str) -> str:
+    rects = []
+    cx = x
+    for ch in text.upper():
+        glyph = PIXEL_FONT.get(ch, PIXEL_FONT[" "])
+        for r, row in enumerate(glyph):
+            for c, bit in enumerate(row):
+                if bit == "1":
+                    rects.append(
+                        f'<rect x="{cx + c * size:.1f}" y="{y + r * size:.1f}" width="{size:.1f}" height="{size:.1f}" fill="{color}"/>'
+                    )
+        cx += 6 * size
+    return "".join(rects)
+
+
+def read_ppm_pixels(ppm_path: str) -> tuple[int, int, list[tuple[int, int, int]]]:
+    with open(ppm_path, "rb") as f:
         data = f.read()
-
-    # Parse P5 header: magic, width height, maxval
     tokens = []
     idx = 0
     n = len(data)
@@ -32,67 +67,35 @@ def read_pgm_ascii(pgm_path: str) -> list[list[tuple[str, str]]]:
         while idx < n and data[idx] not in b" \t\r\n":
             idx += 1
         tokens.append(data[start:idx].decode("ascii"))
-    # Single whitespace byte after maxval
     idx += 1
-    width, height = int(tokens[1]), int(tokens[2])
-    pixels = data[idx : idx + width * height]
-
-    ramp = " .,:;i1tfLCG08@"
-    rows = []
-    for y in range(height):
-        row = []
-        for x in range(width):
-            val = pixels[y * width + x]
-            ch = ramp[min(len(ramp) - 1, val * len(ramp) // 256)]
-            if val < 35:
-                color = "#1f3a2e"
-            elif val < 85:
-                color = "#238636"
-            elif val < 140:
-                color = "#2ea043"
-            elif val < 195:
-                color = "#39d353"
-            else:
-                color = "#58e6d9"
-            row.append((ch, color))
-        rows.append(row)
-    return rows
+    w, h = int(tokens[1]), int(tokens[2])
+    raw = data[idx : idx + w * h * 3]
+    pixels = [(raw[i], raw[i + 1], raw[i + 2]) for i in range(0, len(raw), 3)]
+    return w, h, pixels
 
 
 def compute_stats(stats_json: dict) -> dict:
     user = stats_json["data"]["user"]
-    created = datetime.fromisoformat(user["createdAt"].replace("Z", "+00:00"))
-    now = datetime.now(timezone.utc)
-    months_total = (now.year - created.year) * 12 + (now.month - created.month)
-    if now.day < created.day:
-        months_total -= 1
-    years, months = divmod(max(0, months_total), 12)
-    uptime = f"{years} years, {months} months on GitHub"
-
     repos = user["repositories"]["totalCount"]
     stars = sum(n["stargazerCount"] for n in user["repositories"]["nodes"])
     followers = user["followers"]["totalCount"]
-    following = user["following"]["totalCount"]
+    prs = user["pullRequests"]["totalCount"]
     cal = user["contributionsCollection"]["contributionCalendar"]
     contributions = cal["totalContributions"]
 
     days = [d for w in cal["weeks"] for d in w["contributionDays"]]
-    active_days = sum(1 for d in days if d["contributionCount"] > 0)
+    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    non_future = [d for d in days if d["date"] <= today_str]
 
     best_streak = 0
     cur = 0
-    today_str = now.strftime("%Y-%m-%d")
-    for d in days:
-        if d["date"] > today_str:
-            continue
+    for d in non_future:
         if d["contributionCount"] > 0:
             cur += 1
             best_streak = max(best_streak, cur)
         else:
             cur = 0
 
-    # Current streak up to today or yesterday
-    non_future = [d for d in days if d["date"] <= today_str]
     current_streak = 0
     if non_future:
         idx = len(non_future) - 1
@@ -102,261 +105,341 @@ def compute_stats(stats_json: dict) -> dict:
             current_streak += 1
             idx -= 1
 
+    # Last 26 weeks for activity heatmap
+    weeks_26 = cal["weeks"][-26:]
+
     return {
-        "uptime": uptime,
         "repos": repos,
         "stars": stars,
         "followers": followers,
-        "following": following,
+        "prs": prs,
         "contributions": contributions,
-        "active_days": active_days,
-        "current_streak": f"{current_streak}d",
-        "best_streak": f"{best_streak}d",
+        "current_streak": current_streak,
+        "best_streak": best_streak,
+        "weeks_26": weeks_26,
     }
 
 
-def dot_line(label: str, value: str, total_width: int = 46) -> tuple[str, str, str]:
-    """Return (label_part, dots, value_part) aligned to total_width."""
-    prefix = f". {label}: "
-    dots_len = max(2, total_width - len(prefix) - len(value) - 1)
-    return prefix, "." * dots_len + " ", value
-
-
-def pair_stat_line(
-    l1: str, v1: str, l2: str, v2: str, half_width: int = 21
-) -> tuple[str, str, str, str, str, str]:
-    p1 = f". {l1}: "
-    d1 = "." * max(2, half_width - len(p1) - len(v1) - 1) + " "
-    p2 = f" | {l2}: "
-    d2 = "." * max(2, (half_width + 3) - (len(p2) - 3) - len(v2) - 1) + " "
-    return p1, d1, v1, p2, d2, v2
-
-
-def build_neofetch_svg(ascii_rows: list[list[tuple[str, str]]], stats: dict) -> str:
-    w, h = 900, 560
-    left_x = 34
-    right_x = 395
-    start_y = 104
-    line_h = 15.5
-
-    # Render ASCII portrait lines
-    ascii_svg_lines = []
-    for r_idx, row in enumerate(ascii_rows):
-        y = start_y + r_idx * line_h
-        # Group consecutive chars with same color to keep SVG compact
-        spans = []
-        cur_color = None
-        cur_text = []
-        for ch, col in row:
-            if col != cur_color:
-                if cur_text:
-                    spans.append(
-                        f'<tspan fill="{cur_color}">{html.escape("".join(cur_text))}</tspan>'
-                    )
-                cur_color = col
-                cur_text = [ch]
-            else:
-                cur_text.append(ch)
-        if cur_text:
-            spans.append(
-                f'<tspan fill="{cur_color}">{html.escape("".join(cur_text))}</tspan>'
-            )
-        ascii_svg_lines.append(
-            f'<text x="{left_x}" y="{y:.1f}" xml:space="preserve">{"".join(spans)}</text>'
-        )
-
-    # Render right-hand neofetch info lines
-    info_lines = []
-    iy = start_y
-    step = 18.5
-
-    def add_kv(label: str, value: str, val_color: str = "#e6edf3") -> None:
-        nonlocal iy
-        p, d, v = dot_line(label, value, total_width=45)
-        info_lines.append(
-            f'<text x="{right_x}" y="{iy:.1f}" xml:space="preserve">'
-            f'<tspan fill="#39d353">{html.escape(p)}</tspan>'
-            f'<tspan fill="#30363d">{html.escape(d)}</tspan>'
-            f'<tspan fill="{val_color}">{html.escape(v)}</tspan>'
-            f"</text>"
-        )
-        iy += step
-
-    def add_section(title: str) -> None:
-        nonlocal iy
-        iy += 6
-        info_lines.append(
-            f'<text x="{right_x}" y="{iy:.1f}" fill="#58a6ff" font-weight="700" xml:space="preserve">— {html.escape(title)} —</text>'
-        )
-        iy += step
-
-    info_lines.append(
-        f'<text x="{right_x}" y="{iy:.1f}" font-weight="700" xml:space="preserve">'
-        f'<tspan fill="#39d353">zaneabdin</tspan><tspan fill="#8b949e">@</tspan><tspan fill="#58a6ff">github</tspan></text>'
+def build_hero_studio_svg() -> str:
+    w, h = 900, 410
+    # Subtle vertical wallpaper stripes
+    stripes = "".join(
+        f'<rect x="{x}" y="0" width="22" height="330" fill="#182232"/>'
+        for x in range(0, w, 44)
     )
-    iy += 15
-    info_lines.append(
-        f'<text x="{right_x}" y="{iy:.1f}" fill="#30363d" xml:space="preserve">----------------</text>'
+    # Floorboards
+    planks = "".join(
+        f'<rect x="0" y="{y}" width="{w}" height="2" fill="#2f2013"/>'
+        for y in range(330, h, 26)
     )
-    iy += step
+    plaque_text = render_pixel_text("ZANE ABDIN", 342, 46, 3.5, "#1a2230")
 
-    add_kv("Name", "Zane Abdin")
-    add_kv("Role", "Creative Director &amp; Product Designer".replace("&amp;", "&"))
-    add_kv("Uptime", stats["uptime"])
-    add_kv("Languages", "JavaScript, Google Apps Script", "#7ee787")
-
-    add_section("About")
-    info_lines.append(
-        f'<text x="{right_x}" y="{iy:.1f}" fill="#c9d1d9" xml:space="preserve">Creative Director &amp; Product Designer</text>'
-    )
-    iy += step
-    info_lines.append(
-        f'<text x="{right_x}" y="{iy:.1f}" fill="#c9d1d9" xml:space="preserve">Building software @ <tspan fill="#58e6d9">or/bit.</tspan> &amp; media @ <tspan fill="#58e6d9">gloopmeme</tspan></text>'
-    )
-    iy += step
-
-    add_section("Contact")
-    add_kv("GitHub", "github.com/zaneabdin", "#58a6ff")
-    add_kv("X", "x.com/zaneabdin", "#58a6ff")
-    add_kv("LinkedIn", "linkedin.com/in/zaneabdin", "#58a6ff")
-
-    add_section("GitHub Stats")
-    stat_pairs = [
-        ("Repos", str(stats["repos"]), "Stars", str(stats["stars"])),
-        ("Followers", str(stats["followers"]), "Following", str(stats["following"])),
-        ("Contributions", str(stats["contributions"]), "Active days", str(stats["active_days"])),
-        ("Streak", stats["current_streak"], "Best streak", stats["best_streak"]),
-    ]
-    for l1, v1, l2, v2 in stat_pairs:
-        p1, d1, val1, p2, d2, val2 = pair_stat_line(l1, v1, l2, v2, half_width=20)
-        info_lines.append(
-            f'<text x="{right_x}" y="{iy:.1f}" xml:space="preserve">'
-            f'<tspan fill="#39d353">{html.escape(p1)}</tspan>'
-            f'<tspan fill="#30363d">{html.escape(d1)}</tspan>'
-            f'<tspan fill="#e6edf3" font-weight="600">{html.escape(val1)}</tspan>'
-            f'<tspan fill="#39d353">{html.escape(p2)}</tspan>'
-            f'<tspan fill="#30363d">{html.escape(d2)}</tspan>'
-            f'<tspan fill="#e6edf3" font-weight="600">{html.escape(val2)}</tspan>'
-            f"</text>"
-        )
-        iy += step
-
-    # Color palette swatches bar like classic neofetch
-    swatch_y = iy + 6
-    palette1 = ["#21262d", "#ff5f56", "#39d353", "#e3b341", "#58a6ff", "#bc8cff", "#58e6d9", "#e6edf3"]
-    swatches = []
-    for i, c in enumerate(palette1):
-        swatches.append(f'<rect x="{right_x + i * 24}" y="{swatch_y:.1f}" width="24" height="12" fill="{c}"/>')
-
-    prompt_y = h - 26
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="zaneabdin neofetch terminal">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Zane Abdin Pixel Studio">
   <style>
-    text {{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: 12.2px;
-    }}
-    .title {{ font-size: 12px; fill: #8b949e; }}
-    .ascii text {{ font-size: 12px; letter-spacing: 0.4px; }}
-    @keyframes blink {{
-      0%, 49% {{ opacity: 1; }}
-      50%, 100% {{ opacity: 0; }}
-    }}
-    .cursor {{ animation: blink 1.1s step-end infinite; }}
+    .mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; }}
+    @keyframes blink {{ 0%, 49% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
+    @keyframes floatZ {{ 0%, 100% {{ transform: translateY(0px); opacity: 0.7; }} 50% {{ transform: translateY(-5px); opacity: 0.25; }} }}
+    @keyframes steam {{ 0%, 100% {{ transform: translateY(0px); opacity: 0.6; }} 50% {{ transform: translateY(-4px); opacity: 0.15; }} }}
+    .cursor {{ animation: blink 1s step-end infinite; }}
+    .zzz {{ animation: floatZ 2.6s ease-in-out infinite; }}
+    .steam {{ animation: steam 2.2s ease-in-out infinite; }}
   </style>
 
-  <!-- Terminal Window -->
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" fill="#0d1117" stroke="#30363d"/>
-  <path d="M1 12.5 A11.5 11.5 0 0 1 12.5 1 H{w - 12.5} A11.5 11.5 0 0 1 {w - 1} 12.5 V38 H1 Z" fill="#161b22"/>
-  <line x1="1" y1="38" x2="{w - 1}" y2="38" stroke="#30363d"/>
+  <defs>
+    <clipPath id="winClip">
+      <rect x="0" y="0" width="{w}" height="{h}" rx="12"/>
+    </clipPath>
+    <clipPath id="screenClip">
+      <rect x="336" y="108" width="228" height="134"/>
+    </clipPath>
+  </defs>
 
-  <!-- Traffic Lights -->
-  <circle cx="22" cy="19" r="6" fill="#ff5f56"/>
-  <circle cx="42" cy="19" r="6" fill="#ffbd2e"/>
-  <circle cx="62" cy="19" r="6" fill="#27c93f"/>
-  <text x="{w // 2}" y="23" text-anchor="middle" class="title">zaneabdin@github — neofetch</text>
+  <g clip-path="url(#winClip)">
+    <!-- Wall & Stripes -->
+    <rect width="{w}" height="330" fill="#131c2b"/>
+    {stripes}
 
-  <!-- Command Prompt -->
-  <text x="{left_x}" y="70" xml:space="preserve"><tspan fill="#39d353" font-weight="700">zaneabdin@github</tspan><tspan fill="#8b949e">:</tspan><tspan fill="#58a6ff" font-weight="700">~</tspan><tspan fill="#8b949e">$ </tspan><tspan fill="#e6edf3">neofetch</tspan></text>
+    <!-- Wooden Floor -->
+    <rect x="0" y="330" width="{w}" height="80" fill="#47311e"/>
+    <rect x="0" y="328" width="{w}" height="4" fill="#25190f"/>
+    {planks}
 
-  <!-- ASCII Portrait -->
-  <g class="ascii">
-    {"".join(ascii_svg_lines)}
+    <!-- Left Window -->
+    <rect x="52" y="42" width="188" height="146" fill="#2c3545"/>
+    <rect x="60" y="50" width="82" height="62" fill="#63b3ff"/>
+    <rect x="148" y="50" width="84" height="62" fill="#63b3ff"/>
+    <rect x="60" y="118" width="82" height="62" fill="#63b3ff"/>
+    <rect x="148" y="118" width="84" height="62" fill="#63b3ff"/>
+    <!-- Pixel Sun & Cloud -->
+    <rect x="178" y="64" width="26" height="26" fill="#f7c948"/>
+    <rect x="174" y="68" width="34" height="18" fill="#f7c948"/>
+    <rect x="196" y="66" width="30" height="12" fill="#ffffff"/>
+    <rect x="202" y="60" width="18" height="8" fill="#ffffff"/>
+    <!-- Window Sill -->
+    <rect x="44" y="188" width="204" height="10" fill="#5e3e22"/>
+
+    <!-- Potted Plant -->
+    <rect x="164" y="294" width="34" height="34" fill="#8b532f"/>
+    <rect x="160" y="288" width="42" height="8" fill="#a2643b"/>
+    <rect x="178" y="232" width="6" height="56" fill="#238636"/>
+    <rect x="154" y="256" width="24" height="10" fill="#39d353"/>
+    <rect x="184" y="242" width="26" height="10" fill="#39d353"/>
+    <rect x="162" y="226" width="22" height="10" fill="#39d353"/>
+
+    <!-- Name Plaque -->
+    <rect x="316" y="34" width="268" height="48" fill="#1d2636" stroke="#30363d" stroke-width="3"/>
+    <rect x="322" y="40" width="256" height="36" fill="#e8dfc8"/>
+    {plaque_text}
+
+    <!-- Wall Clock -->
+    <circle cx="776" cy="70" r="28" fill="#2c3545"/>
+    <circle cx="776" cy="70" r="23" fill="#e8dfc8"/>
+    <line x1="776" y1="70" x2="776" y2="55" stroke="#1a2230" stroke-width="3" stroke-linecap="square"/>
+    <line x1="776" y1="70" x2="788" y2="63" stroke="#1a2230" stroke-width="3" stroke-linecap="square"/>
+
+    <!-- Bookshelves & Language Books -->
+    <rect x="668" y="138" width="164" height="8" fill="#5e3e22"/>
+    <rect x="682" y="102" width="14" height="36" fill="#f1e05a"/>
+    <rect x="698" y="108" width="12" height="30" fill="#3572a5"/>
+    <rect x="712" y="104" width="10" height="34" fill="#89e051"/>
+    <rect x="668" y="206" width="164" height="8" fill="#5e3e22"/>
+    <rect x="774" y="176" width="14" height="30" fill="#bc8cff"/>
+    <rect x="790" y="182" width="12" height="24" fill="#58e6d9"/>
+
+    <!-- Desk -->
+    <rect x="278" y="252" width="344" height="12" fill="#6b4827"/>
+    <rect x="292" y="264" width="14" height="64" fill="#54381d"/>
+    <rect x="594" y="264" width="14" height="64" fill="#54381d"/>
+
+    <!-- Lamp -->
+    <polygon points="282,190 326,190 338,246 270,246" fill="#464d59"/>
+    <rect x="300" y="246" width="8" height="6" fill="#30363d"/>
+
+    <!-- Monitor & Stand -->
+    <rect x="436" y="242" width="28" height="10" fill="#484f58"/>
+    <rect x="418" y="248" width="64" height="4" fill="#6e7681"/>
+    <rect x="328" y="100" width="244" height="146" rx="4" fill="#2d333b"/>
+    <rect x="336" y="108" width="228" height="130" fill="#0d1117"/>
+    <g clip-path="url(#screenClip)">
+      <text x="344" y="128" fill="#e6edf3" class="mono">$ git log --oneline</text>
+      <text x="344" y="148" fill="#e3b341" class="mono">865aeb5 sheetmail: open-source</text>
+      <text x="344" y="168" fill="#e6edf3" class="mono">$ git log --oneline</text>
+      <text x="344" y="188" fill="#39d353" class="mono">c885b78 zaneabdin: pixel studio</text>
+      <text x="344" y="210" fill="#58a6ff" class="mono">$</text>
+      <rect x="355" y="200" width="7" height="12" fill="#58a6ff" class="cursor"/>
+    </g>
+
+    <!-- Chair -->
+    <rect x="432" y="232" width="36" height="44" fill="#2d333b"/>
+    <rect x="424" y="276" width="52" height="8" fill="#3a424d"/>
+    <rect x="446" y="284" width="8" height="36" fill="#2d333b"/>
+    <rect x="432" y="320" width="36" height="6" fill="#2d333b"/>
+
+    <!-- Coffee Mug + Steam -->
+    <rect x="556" y="226" width="20" height="26" fill="#e8dfc8"/>
+    <rect x="576" y="232" width="6" height="12" fill="#e8dfc8"/>
+    <rect x="562" y="214" width="3" height="8" fill="#8b949e" class="steam"/>
+    <rect x="569" y="210" width="3" height="10" fill="#8b949e" class="steam"/>
+
+    <!-- Sleeping Orange Pixel Cat -->
+    <rect x="712" y="314" width="46" height="14" fill="#d98236"/>
+    <rect x="742" y="302" width="20" height="18" fill="#d98236"/>
+    <rect x="744" y="296" width="5" height="6" fill="#d98236"/>
+    <rect x="755" y="296" width="5" height="6" fill="#d98236"/>
+    <rect x="688" y="320" width="24" height="6" fill="#c47129"/>
+    <text x="768" y="290" fill="#8b949e" class="mono zzz">z</text>
+    <text x="780" y="276" fill="#8b949e" class="mono zzz">Z</text>
   </g>
-
-  <!-- System Info -->
-  <g>
-    {"".join(info_lines)}
-    {"".join(swatches)}
-  </g>
-
-  <!-- Bottom Prompt -->
-  <text x="{left_x}" y="{prompt_y}" xml:space="preserve"><tspan fill="#39d353" font-weight="700">zaneabdin@github</tspan><tspan fill="#8b949e">:</tspan><tspan fill="#58a6ff" font-weight="700">~</tspan><tspan fill="#8b949e">$ </tspan></text>
-  <rect x="{left_x + 156}" y="{prompt_y - 12}" width="8" height="15" fill="#58a6ff" class="cursor"/>
 </svg>
 """
 
 
-def build_projects_svg(stars: int) -> str:
-    w, h = 900, 210
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="zaneabdin featured projects">
+def build_about_svg(stats: dict, ppm_path: str) -> str:
+    w, h = 900, 165
+    aw, ah, pixels = read_ppm_pixels(ppm_path)
+    px_size = 5
+    ax0, ay0 = 758, 32
+    avatar_rects = []
+    for y in range(ah):
+        for x in range(aw):
+            r, g, b = pixels[y * aw + x]
+            avatar_rects.append(
+                f'<rect x="{ax0 + x * px_size}" y="{ay0 + y * px_size}" width="{px_size}" height="{px_size}" fill="#{r:02x}{g:02x}{b:02x}"/>'
+            )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="About Zane Abdin">
   <style>
-    text {{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: 12px;
-    }}
-    .title {{ font-size: 12px; fill: #8b949e; }}
-    .card-title {{ font-size: 13px; font-weight: 700; fill: #58a6ff; }}
-    .card-desc {{ font-size: 11px; fill: #8b949e; }}
-    .card-meta {{ font-size: 10.5px; fill: #c9d1d9; }}
+    .hdr {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; font-weight: 700; fill: #39d353; letter-spacing: 1px; }}
+    .name {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #f0f6fc; }}
+    .bio {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; fill: #c9d1d9; }}
+    .meta {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; fill: #8b949e; }}
   </style>
 
-  <!-- Terminal Window -->
   <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" fill="#0d1117" stroke="#30363d"/>
-  <path d="M1 12.5 A11.5 11.5 0 0 1 12.5 1 H{w - 12.5} A11.5 11.5 0 0 1 {w - 1} 12.5 V38 H1 Z" fill="#161b22"/>
-  <line x1="1" y1="38" x2="{w - 1}" y2="38" stroke="#30363d"/>
+  <text x="32" y="38" class="hdr">&gt; ABOUT</text>
+  <text x="32" y="72" class="name">Zane Abdin</text>
+  <text x="32" y="99" class="bio">Creative Director &amp; Product Designer | Founder @ or/bit. | Media @ gloopmeme</text>
+  <text x="32" y="121" class="bio">Working on b2b-ai-outreach-engine right now.</text>
+  <text x="32" y="145" class="meta">{stats["followers"]} followers · {stats["repos"]} repositories · ★ {stats["stars"]} stars</text>
 
-  <circle cx="22" cy="19" r="6" fill="#ff5f56"/>
-  <circle cx="42" cy="19" r="6" fill="#ffbd2e"/>
-  <circle cx="62" cy="19" r="6" fill="#27c93f"/>
-  <text x="{w // 2}" y="23" text-anchor="middle" class="title">zaneabdin@github — ./projects</text>
+  <!-- Pixelated Avatar Frame -->
+  <rect x="{ax0 - 4}" y="{ay0 - 4}" width="{aw * px_size + 8}" height="{ah * px_size + 8}" rx="4" fill="#161b22" stroke="#e6edf3" stroke-width="2"/>
+  {"".join(avatar_rects)}
+</svg>
+"""
 
-  <text x="34" y="68" xml:space="preserve"><tspan fill="#39d353" font-weight="700">zaneabdin@github</tspan><tspan fill="#8b949e">:</tspan><tspan fill="#58a6ff" font-weight="700">~</tspan><tspan fill="#8b949e">$ </tspan><tspan fill="#e6edf3">ls -la ./projects</tspan></text>
 
-  <!-- Card 1: sheetmail / b2b-ai-outreach-engine -->
-  <rect x="34" y="86" width="408" height="98" rx="8" fill="#161b22" stroke="#30363d"/>
-  <text x="50" y="110" class="card-title">sheetmail (b2b-ai-outreach-engine)</text>
-  <text x="50" y="132" class="card-desc">Serverless $0/mo AI email &amp; follow-up engine</text>
-  <text x="50" y="149" class="card-desc">inside Google Sheets, Gmail, Telegram &amp; Gemini.</text>
-  <circle cx="55" cy="168" r="4.5" fill="#f1e05a"/>
-  <text x="65" y="172" class="card-meta">JavaScript · MIT · ★ {stars}</text>
+def build_stats_svg(stats: dict) -> str:
+    w, h = 900, 92
+    items = [
+        (str(stats["contributions"]), "COMMITS"),
+        (str(stats["prs"]), "PULL REQS"),
+        (str(stats["stars"]), "STARS"),
+        (f'{stats["best_streak"]}D', "BEST STREAK"),
+    ]
+    blocks = []
+    col_w = w / 4
+    for i, (val, label) in enumerate(items):
+        x0 = i * col_w + 34
+        blocks.append(render_pixel_text(val, x0, 22, 3.6, "#f0f6fc"))
+        blocks.append(
+            f'<text x="{x0}" y="68" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" letter-spacing="1.2">{label}</text>'
+        )
 
-  <!-- Card 2: or/bit. & gloopmeme -->
-  <rect x="458" y="86" width="408" height="98" rx="8" fill="#161b22" stroke="#30363d"/>
-  <text x="474" y="110" class="card-title">or/bit. &amp; gloopmeme</text>
-  <text x="474" y="132" class="card-desc">Creative Direction, Product Design &amp; AI tools.</text>
-  <text x="474" y="149" class="card-desc">Software @ or/bit. · Media @ gloopmeme.</text>
-  <circle cx="479" cy="168" r="4.5" fill="#58e6d9"/>
-  <text x="489" y="172" class="card-meta">x.com/zaneabdin · linkedin.com/in/zaneabdin</text>
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GitHub Stats">
+  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" fill="#0d1117" stroke="#30363d"/>
+  {"".join(blocks)}
+</svg>
+"""
+
+
+def invader_sprite(x0: float, y0: float, s: float, fg: str, bg: str) -> str:
+    pattern = [
+        "00100000100",
+        "00010001000",
+        "00111111100",
+        "01101110110",
+        "11111111111",
+        "10111111101",
+        "10100000101",
+        "00011011000",
+    ]
+    rects = [f'<rect x="{x0}" y="{y0}" width="{13 * s}" height="{13 * s}" rx="8" fill="{bg}"/>']
+    ox = x0 + s
+    oy = y0 + 2.5 * s
+    for r, row in enumerate(pattern):
+        for c, bit in enumerate(row):
+            if bit == "1":
+                rects.append(
+                    f'<rect x="{ox + c * s:.1f}" y="{oy + r * s:.1f}" width="{s:.1f}" height="{s:.1f}" fill="{fg}"/>'
+                )
+    return "".join(rects)
+
+
+def build_projects_svg(stars: int) -> str:
+    w, h = 900, 195
+    sprite1 = invader_sprite(46, 70, 5.8, "#f1e05a", "#3d3312")
+    sprite2 = invader_sprite(480, 70, 5.8, "#58a6ff", "#172b45")
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Projects">
+  <style>
+    .hdr {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 14px; font-weight: 700; fill: #39d353; letter-spacing: 1px; }}
+    .title {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #f0f6fc; }}
+    .desc {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #8b949e; }}
+    .meta {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; fill: #8b949e; }}
+  </style>
+
+  <text x="6" y="24" class="hdr">&gt; PROJECTS</text>
+  <line x1="114" y1="19" x2="{w - 6}" y2="19" stroke="#30363d" stroke-dasharray="3 4"/>
+
+  <!-- Card 1 -->
+  <rect x="16" y="44" width="424" height="134" rx="12" fill="#0d1117" stroke="#30363d"/>
+  {sprite1}
+  <text x="142" y="82" class="title">b2b-ai-outreach-engine</text>
+  <text x="142" y="104" class="desc">Serverless AI email &amp; follow-up</text>
+  <text x="142" y="121" class="desc">engine in Google Sheets + Telegram.</text>
+  <text x="142" y="156" class="meta" fill="#39d353">★ {stars}</text>
+  <rect x="318" y="145" width="12" height="12" rx="2" fill="#f1e05a"/>
+  <text x="336" y="156" class="meta">JavaScript</text>
+
+  <!-- Card 2 -->
+  <rect x="456" y="44" width="428" height="134" rx="12" fill="#0d1117" stroke="#30363d"/>
+  {sprite2}
+  <text x="582" y="82" class="title">zaneabdin</text>
+  <text x="582" y="104" class="desc">Self-updating Pixel Studio profile</text>
+  <text x="582" y="121" class="desc">built with Python + GitHub Actions.</text>
+  <text x="582" y="156" class="meta" fill="#39d353">★ 0</text>
+  <circle cx="776" cy="151" r="5" fill="#3572a5"/>
+  <text x="788" y="156" class="meta">Python</text>
+</svg>
+"""
+
+
+def build_activity_svg(stats: dict) -> str:
+    w, h = 900, 205
+    weeks = stats["weeks_26"]
+    cells = []
+    gx0, gy0 = 32, 62
+    step = 18
+    for wi, week in enumerate(weeks):
+        for di, day in enumerate(week["contributionDays"]):
+            cnt = day["contributionCount"]
+            if cnt == 0:
+                fill = "#161b22"
+            elif cnt == 1:
+                fill = "#0e4429"
+            elif cnt <= 3:
+                fill = "#006d32"
+            elif cnt <= 6:
+                fill = "#26a641"
+            else:
+                fill = "#39d353"
+            cells.append(
+                f'<rect x="{gx0 + wi * step}" y="{gy0 + di * step}" width="14" height="14" rx="3" fill="{fill}" stroke="#21262d" stroke-width="0.6"/>'
+            )
+
+    rx = 560
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Contribution Activity">
+  <style>
+    .hdr {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; font-weight: 700; fill: #39d353; letter-spacing: 1px; }}
+    .lbl {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; fill: #8b949e; letter-spacing: 0.8px; }}
+    .val {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #f0f6fc; }}
+  </style>
+
+  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" fill="#0d1117" stroke="#30363d"/>
+  <text x="32" y="38" class="hdr">&gt; ACTIVITY</text>
+  {"".join(cells)}
+
+  <text x="{rx}" y="70" class="lbl">CURRENT STREAK</text>
+  <text x="{rx}" y="90" class="val">{stats["current_streak"]} day{"s" if stats["current_streak"] != 1 else ""}</text>
+
+  <text x="{rx}" y="118" class="lbl">BEST STREAK</text>
+  <text x="{rx}" y="138" class="val">{stats["best_streak"]} day{"s" if stats["best_streak"] != 1 else ""}</text>
+
+  <text x="{rx}" y="164" class="lbl">THIS YEAR</text>
+  <text x="{rx}" y="182" class="val">{stats["contributions"]}</text>
 </svg>
 """
 
 
 def main() -> None:
     stats_path = sys.argv[1]
-    pgm_path = sys.argv[2]
+    ppm_path = sys.argv[2]
     with open(stats_path, "r", encoding="utf-8") as f:
         stats_json = json.load(f)
     stats = compute_stats(stats_json)
-    ascii_rows = read_pgm_ascii(pgm_path)
 
-    neofetch_svg = build_neofetch_svg(ascii_rows, stats)
-    projects_svg = build_projects_svg(stats["stars"])
-
-    with open(os.path.join(ASSETS_DIR, "neofetch.svg"), "w", encoding="utf-8") as f:
-        f.write(neofetch_svg)
-    with open(os.path.join(ASSETS_DIR, "projects.svg"), "w", encoding="utf-8") as f:
-        f.write(projects_svg)
-    print("Generated assets/neofetch.svg and assets/projects.svg")
+    outputs = {
+        "hero-studio.svg": build_hero_studio_svg(),
+        "about.svg": build_about_svg(stats, ppm_path),
+        "stats.svg": build_stats_svg(stats),
+        "projects.svg": build_projects_svg(stats["stars"]),
+        "activity.svg": build_activity_svg(stats),
+    }
+    for name, content in outputs.items():
+        with open(os.path.join(ASSETS_DIR, name), "w", encoding="utf-8") as f:
+            f.write(content)
+    print("Generated all 5 Pixel Studio SVGs")
 
 
 if __name__ == "__main__":
